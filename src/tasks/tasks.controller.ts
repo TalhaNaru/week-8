@@ -11,35 +11,31 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import type { Task } from '../entities/Task.js';
 import { TasksService } from './tasks.service.js';
-import type {
-  CreateTaskInput,
-  Task,
-  TaskStatus,
-  UpdateTaskInput,
-} from './tasks.types.js';
+import type { CreateTaskInput, UpdateTaskInput } from './tasks.types.js';
 
 @Controller('tasks')
 export class TasksController {
   constructor(private readonly tasksService: TasksService) {}
 
   @Get()
-  findAll(@Query('status') status?: string): Task[] {
+  findAll(@Query('status') status?: string): Promise<Task[]> {
     return this.tasksService.findAll(status);
   }
 
   @Get('summary')
-  summary(): Record<TaskStatus, number> {
+  summary(): Promise<Record<string, number>> {
     return this.tasksService.summary();
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number): Task {
+  findOne(@Param('id', ParseIntPipe) id: number): Promise<Task> {
     return this.tasksService.findOne(id);
   }
 
   @Post()
-  create(@Body() body: CreateTaskInput): Task {
+  create(@Body() body: CreateTaskInput): Promise<Task> {
     return this.tasksService.create(body);
   }
 
@@ -47,13 +43,13 @@ export class TasksController {
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateTaskInput,
-  ): Task {
+  ): Promise<Task> {
     return this.tasksService.update(id, body);
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  remove(@Param('id', ParseIntPipe) id: number): void {
-    this.tasksService.remove(id);
+  remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    return this.tasksService.remove(id);
   }
 }
