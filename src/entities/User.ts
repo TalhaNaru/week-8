@@ -21,4 +21,7 @@ export class User {
 
   @OneToMany(() => Task, (task) => task.assignee)
   assignedTasks!: Task[];
+
+  @Column({ name: 'password_hash', type: 'varchar', nullable: true, select: false })
+  passwordHash?: string;
 }
