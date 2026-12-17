@@ -8,7 +8,7 @@ export default new DataSource({
   username: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
- entities: ['src/entities/*.ts'],
+  entities: ['src/entities/*.ts'],
   migrations: ['src/migrations/*.ts'],
   synchronize: false,
 });
