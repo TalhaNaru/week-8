@@ -1,132 +1,244 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Authenticated Tasks API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A NestJS REST API for managing tasks, built over the Week 7 PostgreSQL database (`task_manager_orm`). It uses TypeORM for data access, class-validator for request validation, and JWT authentication to protect every write route.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+Part of the Coding Pixel Full-Stack Internship Program, Week 8.
 
-## Description
+## Tech stack
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- NestJS 12 (ESM, TypeScript)
+- PostgreSQL with TypeORM (`synchronize` is off; the schema is owned by migrations)
+- class-validator and class-transformer for DTO validation
+- bcrypt for password hashing
+- `@nestjs/jwt` and `passport-jwt` for authentication
+- `@nestjs/config` for configuration from `.env`
+- Vitest and supertest for tests
 
-## Project setup
+## Project structure
 
-```bash
-$ npm install
+```
+src/
+  auth/        register, login, JWT strategy, JwtAuthGuard
+  users/       user module and service
+  projects/    project module and service
+  tasks/       controller, service, DTOs
+  common/      exception filter, @CurrentUser decorator
+  entities/    TypeORM entities (from Week 7)
+  migrations/  database migrations
+test/          unit test and end-to-end test
 ```
 
-## Compile and run the project
+Controllers stay thin. Every database call and business rule lives in a service.
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 22.22.3 or newer
+- PostgreSQL running locally, with the `task_manager_orm` database from Week 7
+
+### Install
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+npm install
 ```
 
-## Run tests
+If npm warns that install scripts are not yet covered by `allowScripts`, approve the native packages once:
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm install-scripts approve bcrypt
+npm install-scripts approve @swc/core
 ```
 
-## Deployment
+### Configure
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+Copy `.env.example` to `.env` and fill in your own values. Never commit `.env`.
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### Run the migrations
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npm run migration:run
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+This applies the schema, including the `password_hash` column on `users`. `synchronize` stays `false`; the API never changes the schema on its own.
 
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-To add it to this project, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
+### Start the server
 
 ```bash
-$ npx @nestjs/observe link
+npm run start:dev
 ```
 
-It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
+The API listens on `http://localhost:3000` by default.
 
-Or do it by hand:
+## Environment variables
+
+| Variable | Purpose | Example |
+|---|---|---|
+| `DB_HOST` | PostgreSQL host | `localhost` |
+| `DB_PORT` | PostgreSQL port | `5432` |
+| `DB_USER` | PostgreSQL user | `postgres` |
+| `DB_PASSWORD` | PostgreSQL password | `your_password_here` |
+| `DB_NAME` | Database name | `task_manager_orm` |
+| `JWT_SECRET` | Secret used to sign and verify tokens | a long random string |
+| `CORS_ORIGIN` | Allowed browser origin (the Next.js dev server) | `http://localhost:3000` |
+| `PORT` | Port the API listens on (optional, defaults to 3000) | `3000` |
+
+Generate a strong `JWT_SECRET` with:
 
 ```bash
-$ npm install @nestjs/observe
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
-Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
+If the Next.js dev server also runs on port 3000, set `PORT=3001` for the API and keep `CORS_ORIGIN=http://localhost:3000`.
 
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
+## Authentication: getting and sending a token
 
-## Resources
+1. Register an account:
 
-Check out a few resources that may come in handy when working with NestJS:
+```bash
+curl -X POST http://localhost:3000/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"email":"you@example.com","name":"Your Name","password":"a-long-password"}'
+```
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+2. Log in to receive a token:
 
-## Support
+```bash
+curl -X POST http://localhost:3000/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"you@example.com","password":"a-long-password"}'
+```
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+Response:
 
-## Stay in touch
+```json
+{ "accessToken": "<jwt>" }
+```
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+3. Send the token in the `Authorization` header on every guarded route:
 
-## License
+```bash
+curl -X POST http://localhost:3000/tasks \
+  -H "Authorization: Bearer <accessToken>" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Write report","priority":3,"projectId":1}'
+```
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+Token details:
+
+- The payload contains `sub` (user id) and `email`, plus the standard `iat` and `exp`.
+- Tokens expire after 1 hour.
+- A JWT is signed, not encrypted, so it never contains a password or hash.
+- A missing, invalid or expired token on a guarded route returns `401`.
+
+## Endpoints
+
+| Method and path | Guarded | Success | Description |
+|---|---|---|---|
+| `POST /auth/register` | No | 201 | Create a user. The password is hashed with bcrypt and never returned. `409` if the email is taken. |
+| `POST /auth/login` | No | 201 | Returns `{ "accessToken": "<jwt>" }`. `401` for a wrong password or unknown email. |
+| `POST /tasks` | Yes | 201 | Create a task. `404` if the project, assignee or a tag does not exist. |
+| `GET /tasks` | No | 200 | List tasks. Supports the optional, combinable filters below. |
+| `GET /tasks/:id` | No | 200 | One task with its project, assignee and tags loaded. `404` if absent. |
+| `PATCH /tasks/:id` | Yes | 200 | Partial update. `404` if absent. |
+| `DELETE /tasks/:id` | Yes | 204 | Delete a task. No response body. `404` if absent. |
+
+### Filters for `GET /tasks`
+
+| Query parameter | Type | Example |
+|---|---|---|
+| `status` | `todo`, `in_progress` or `done` | `?status=todo` |
+| `projectId` | integer | `?projectId=1` |
+| `assigneeId` | integer | `?assigneeId=2` |
+
+Filters combine in one request, for example `GET /tasks?status=todo&projectId=1&assigneeId=2`.
+
+### Request bodies
+
+`POST /auth/register`
+
+| Field | Rules |
+|---|---|
+| `email` | required, valid email |
+| `password` | required, at least 8 characters |
+| `name` | optional, at least 2 characters |
+
+`POST /auth/login`
+
+| Field | Rules |
+|---|---|
+| `email` | required, valid email |
+| `password` | required |
+
+`POST /tasks` (`CreateTaskDto`)
+
+| Field | Rules |
+|---|---|
+| `title` | required, at least 3 characters |
+| `description` | optional string |
+| `status` | optional, one of `todo`, `in_progress`, `done`; defaults to `todo` |
+| `priority` | required integer from 1 to 5 |
+| `projectId` | required integer |
+| `assigneeId` | optional integer |
+| `tagIds` | optional array of integers |
+
+`PATCH /tasks/:id` accepts any subset of the fields above (`UpdateTaskDto` is derived with `PartialType`).
+
+## Validation
+
+A global `ValidationPipe` is enabled with `whitelist`, `forbidNonWhitelisted` and `transform`.
+
+- An invalid body returns `400` with a message naming each offending field.
+- A request containing a field the DTO does not declare is rejected with `400`, not ignored.
+
+## Error format
+
+A global exception filter returns every error in the same shape, whether it is a 400, 401, 404 or 500:
+
+```json
+{
+  "statusCode": 404,
+  "message": "Task 9999 not found",
+  "error": "Not Found",
+  "timestamp": "2026-12-23T07:15:00.000Z",
+  "path": "/tasks/9999"
+}
+```
+
+Unexpected server errors return a generic message. The real error is written to the server log only.
+
+## CORS
+
+CORS is enabled for the origin set in `CORS_ORIGIN` (the Next.js development origin, `http://localhost:3000` by default). Requests from other origins do not receive CORS headers.
+
+## Security notes
+
+- Passwords are stored only as bcrypt hashes. The `password_hash` column is excluded from normal queries (`select: false`) and is never returned in any response.
+- `synchronize` is `false`. Schema changes go through migrations only.
+- Secrets live in `.env`, which is not committed.
+
+## Testing
+
+PostgreSQL must be running and `.env` must be configured, because the end-to-end test uses the real database.
+
+```bash
+npm test
+```
+
+This runs both tests:
+
+- **Unit test:** `TasksService.create` with the repositories and services mocked.
+- **End-to-end test:** `POST /auth/login` over HTTP, covering a successful login and a wrong password. It registers a throwaway user and deletes it afterwards.
+
+## Useful scripts
+
+| Script | Purpose |
+|---|---|
+| `npm run start:dev` | Start the API in watch mode |
+| `npm run build` | Compile the project |
+| `npm run lint` | Run ESLint |
+| `npm run format` | Run Prettier |
+| `npm test` | Run the unit and end-to-end tests |
+| `npm run migration:generate -- src/migrations/<Name>` | Generate a migration from entity changes |
+| `npm run migration:run` | Apply pending migrations |
+| `npm run migration:revert` | Undo the last migration |
